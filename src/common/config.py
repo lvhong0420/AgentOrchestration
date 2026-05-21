@@ -21,7 +21,14 @@ class Config:
         for key, value in os.environ.items():
             if key.startswith(prefix):
                 config_key = key[len(prefix):].lower().replace("_", ".")
-                self._set_nested(config_key, value)
+                # Coerce boolean-looking env values to actual booleans
+                if value.lower() in ("true", "1"):
+                    parsed = True
+                elif value.lower() in ("false", "0"):
+                    parsed = False
+                else:
+                    parsed = value
+                self._set_nested(config_key, parsed)
 
     def _set_nested(self, key: str, value: Any) -> None:
         parts = key.split(".")
